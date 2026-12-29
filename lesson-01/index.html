@@ -110,11 +110,73 @@ const mix=a=>{a=[...a];const o=a.join('|');for(let t=0;t<9;t++){for(let i=a.leng
 const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const pic=(k,c='pop')=>`<img class="${c}" src="${IMG[k]}" alt="">`;
 const spans=t=>t.split(' ').map(w=>`<span>${w}</span>`).join(' ');
+/* EN/AR switch for the tools only: navigation, store, final result and father's panel. Lessons, questions and Quran stay Arabic.
+   Pages always write Arabic; in EN mode matching text nodes are shown translated, so switching never loses an answer. */
+const UI18=(()=>{
+const N='([٠-٩]+)',D={
+'الخريطة':'Map','الآيات':'Verses','كل الدروس':'All lessons','السابق':'Back','التالي':'Next','استمع':'Listen','أنهيت المرحلة':'Finish stage','أصحح':'Check','رجوع':'Back','خروج':'Exit','دخول':'Enter','حسنًا':'OK',
+'المؤثرات: تعمل':'Sounds: on','المؤثرات: مغلقة':'Sounds: off','خط النهاية':'Finish line','تدريب إضافي':'Extra practice','تدريب إضافي (ليس من ورقة المعلمة)':"Extra practice (not from the teacher's sheet)",
+'أحسنت! أنهيت المرحلة':'Well done! Stage complete','أحسنت! أنهيت التدريب الإضافي':'Well done! Extra practice complete','أجب عن كل الأسئلة أولًا.':'Answer all the questions first.','غير لغة لوحة المفاتيح إلى العربية.':'Switch the keyboard to Arabic.',
+'مبارك! وصلت إلى خط النهاية':'Congratulations! You reached the finish line','وصلت إلى خط النهاية، وتستطيع أن تتقدم أكثر':'You reached the finish line, and you can do even better','نسبة النجاح في أسئلة المراجعة من أول محاولة:':'First-try score in the review questions:',
+'أطبع ورقة التدريبات':'Print the worksheet','متجر المكافآت':'Rewards store','أبدأ من جديد':'Start over','هل تريد أن تبدأ من جديد؟':'Start over?','ستمحى إجاباتك، وتبقى نقاطك محفوظة.':'Your answers will be cleared. Your points stay saved.','لا، أعود':'No, go back','نعم، أبدأ من جديد':'Yes, start over',
+'معي':'I have','نقطة':'points','وصلت إلى حد هذا الأسبوع. نقاطك محفوظة للأسبوع القادم.':"You reached this week's limit. Your points are saved for next week.",'أطلب البطاقة':'Request card','نعم، أطلبها':'Yes, request it','لا، أكمل الجمع':'No, keep saving',
+'كيف أربح النقاط؟':'How do I earn points?','لوحة أبي':"Dad's panel",'روبلوكس':'Roblox','ماينكرافت':'Minecraft','دولارات':'Dollars','في انتظار أبي':'Waiting for Dad','تم التحويل':'Transferred','لم تتم الموافقة، وعادت النقاط':'Not approved, points returned',
+'العربي':'Arabic','الدين والحفظ':'Religion and memorising','إجابة صحيحة من أول مرة':'Right on the first try','إجابة صححتها بنفسي':'Fixed by myself','مراجعة في يوم آخر بنتيجة ٩٠٪ أو أكثر، لكل سؤال':'Review on another day with 90% or more, per question','حل الورقة بخط اليد':'Handwritten worksheet','حفظ آية جديدة':'New verse memorised','السورة كاملة من الحفظ':'Whole surah from memory',
+'اختر رقمًا سريًا من ٤ إلى ٨ أرقام، واحفظه جيدًا.':'Choose a PIN of 4 to 8 digits and remember it.','اكتب الرقم السري.':'Enter the PIN.','انتظر دقيقة، ثم حاول.':'Wait one minute, then try again.','الرقم السري من ٤ إلى ٨ أرقام.':'The PIN is 4 to 8 digits.','الرقم غير صحيح.':'Wrong PIN.',
+'بطاقات تنتظر التحويل':'Cards waiting for transfer','لا توجد بطاقات الآن.':'No cards right now.','حولتها':'Transferred','لا أوافق':'Decline','الورقة المكتوبة بخط اليد':'Handwritten worksheet','تظهر هنا بعد أن ينهي درسًا.':'Shown here after a lesson is finished.','نتائج أول محاولة في آخر يوم':'First-try results on the last day','لا توجد نتائج بعد.':'No results yet.',
+'الإعدادات':'Settings','كم نقطة تساوي دولارًا؟':'Points for one dollar','كم نقطة تساوي روبوكس واحدًا؟':'Points for one Robux','أقل بطاقة بالدولار':'Smallest card, in dollars','أقصى مبلغ في الأسبوع بالدولار':'Weekly limit, in dollars','أحفظ':'Save','تم الحفظ.':'Saved.','راجع الأرقام: ٥٠ نقطة على الأقل للدولار، ويقبل القسمة على نقاط الروبوكس، وحد الأسبوع لا يقل عن أقل بطاقة.':'Check the numbers: at least 50 points per dollar, divisible by the points per Robux, and a weekly limit not below the smallest card.',
+'إضافة نقاط أو خصمها':'Add or remove points','تنفيذ':'Apply','سجل النقاط':'Points history','لا يوجد سجل بعد.':'No history yet.','إعادة ضبط الدرس':'Reset this lesson','أعيد الدرس، وتبقى النقاط':'Redo the lesson, keep the points','أصفر الدرس ونقاطه':'Clear the lesson and its points',
+'هل تعيد الدرس من أوله؟':'Redo the lesson from the start?','ستمحى إجابات الدرس. تبقى النقاط، ولا تحسب الأسئلة نفسها مرة أخرى.':'The answers will be cleared. Points stay, and the same questions do not count again.','نعم، أعيد الدرس':'Yes, redo it','هل تصفر الدرس ونقاطه؟':'Clear the lesson and its points?','لا تتغير البطاقات، ولا نقاط القرآن، ولا الرقم السري.':'Cards, Quran points and the PIN do not change.','نعم، أصفر الدرس':'Yes, clear it','هل حولت المبلغ فعلًا؟':'Did you really transfer it?','نعم، تم التحويل':'Yes, transferred','ليس بعد':'Not yet',
+'أحفظ سورة الغاشية':'Memorise Surat Al-Ghashiyah','أسمع السورة':'Hear the surah','أوقف الصوت':'Stop','كتابة الآيات ١ إلى ٤':'Write verses 1 to 4','أسمع أبي السورة كاملة':'Recite the whole surah to Dad','نراجع أولًا، ثم نحفظ آية جديدة.':'Review first, then a new verse.','أسمع الحصري':'Hear Al-Husary','أسمع صوتي':'Hear myself','أسمع الآيات':'Hear the verses','نعم':'Yes','لا، أعيد':'No, again',
+'أسمع':'Listen','أردد':'Repeat','أخفي':'Hide','أربط':'Link','أسمع أبي':'Recite to Dad','أبدأ':'Start','أردد مرة أخرى':'Repeat again','أنهيت':'Done','قلتها، أظهر الآية':'I said it, show the verse','أقولها من حفظي':'Say it from memory','أظهر الآيات':'Show the verses','أبدأ التسجيل':'Start recording','أتدرب مرة أخرى':'Practise again','أرسلها إلى أبي':'Send to Dad','أعيد التسجيل':'Record again','عند أبي':'With Dad','حفظت':'Learned','أعيدها':'Redo',
+'أحسنت!':'Well done!','وصل تسجيلك إلى لوحة أبي. تربح النقاط بعد أن يسمعك.':"Your recording is in Dad's panel. You earn the points after he listens.",'الميكروفون لا يعمل':'The microphone is not working','اطلب من أبي أن يسمح للصفحة باستعمال الميكروفون، ثم حاول مرة أخرى.':'Ask Dad to allow the microphone for this page, then try again.','مراجعة اليوم':"Today's review",'سورة الغاشية كاملة':'The whole Surat Al-Ghashiyah',
+'أكتب الآيات الأربع من الذاكرة':'Write the four verses from memory','أطبع ورقة الكتابة':'Print the writing sheet','أخفها وأكتب':'Hide and write','أنظر مرة أخرى':'Look again','من الذاكرة':'From memory','أكتبها':'Write it','أطبع الورقة':'Print the sheet','أحسنت! كتبت الآيات الأربع':'Well done! You wrote the four verses',
+'البطاقات والنقاط':'Cards and points','اضغط على الآية التي فيها خطأ، ثم اضغط اعتماد.':'Tap any verse with a mistake, then tap Approve.','اعتماد':'Approve','لا توجد تسجيلات تنتظرك.':'No recordings are waiting for you.','سمعته بنفسي من غير تسجيل':'I heard him myself, without a recording','اختر الآيات التي حفظها، ثم اضغط اعتماد.':'Pick the verses he knows, then tap Approve.','اعتماد المختار':'Approve selected',
+'الورقة بخط اليد':'Handwritten worksheet','تعديل من أبي':'Changed by Dad','حفظ الغاشية':'Al-Ghashiyah memorising','مراجعة الغاشية':'Al-Ghashiyah review',
+'مغامرات البطل':"The hero's adventures",'اختر الدرس، ثم هيا نبدأ!':"Pick a lesson and let's go!",'اللغة العربية':'Arabic','التربية الدينية':'Religion','لم يبدأ بعد':'Not started yet','برنامج الحفظ مع التلاوة':'Memorising with recitation','أنهيته. أعد التحديات لتصل إلى ٨٥٪':'Finished. Redo the challenges to reach 85%','أنهيته، والورقة مكتملة':'Finished, worksheet approved','أنهيته. بقيت الورقة المكتوبة':'Finished. The handwritten sheet is left','نقل الدرجات إلى الموقع':'Move progress to the website',
+'توجد نقاط محفوظة هنا. هل تستبدلها بالدرجات المنقولة؟':'There are saved points here. Replace them with the moved progress?','تم نقل الدرجات والنقاط.':'Progress and points moved.','الرابط غير مكتمل. انسخه كاملًا، ثم حاول مرة أخرى.':'The link is incomplete. Copy all of it and try again.'};
+const M='(?:دولار|روبوكس)',cur=t=>t.replace(/دولار/g,'dollars').replace(/روبوكس/g,'Robux'),kind=t=>D[t]||t;
+const R=[
+[`^هيا نبدأ: (.+)$`,m=>"Let's start: "+m[1]],[`^(.*?)(?: · )?ربحت ${N} نقطة\\.?(?: الآن اكتبها على الورقة بخط يدك\\.)?$`,m=>(m[1]?m[1]+' · ':'')+`You earned ${m[2]} points`+(/الآن/.test(m[0])?'. Now write them on paper.':'')],['^الآن اكتبها على الورقة بخط يدك\\.$',()=>'Now write them on paper.'],
+[`^الصحيح ${N} من ${N}\\. من فضلك كرر المحاولة\\.$`,m=>`${m[1]} of ${m[2]} correct. Please try again.`],[`^أراجع الأسئلة الصعبة \\(${N}\\)$`,m=>`Review the hard questions (${m[1]})`],
+[`^كل ${N} نقطة = دولار واحد$`,m=>`${m[1]} points = 1 dollar`],[`^كل ${N} نقطة = روبوكس واحد$`,m=>`${m[1]} points = 1 Robux`],
+[`^([√○]) أنهيت درسًا كاملًا$`,m=>m[1]+' I finished a whole lesson'],[`^([√○]) نتيجتي ${N}٪ أو أكثر في كل درس أنهيته(.*)$`,m=>`${m[1]} My score is ${m[2]}% or more in every lesson I finished${m[3]}`],[`^([√○]) وافق أبي على ورقة كل درس أنهيته(.*)$`,m=>`${m[1]} Dad approved the worksheet of every lesson I finished${m[2]}`],[`^([√○]) جمعت ${N} نقطة على الأقل$`,m=>`${m[1]} I collected at least ${m[2]} points`],
+[`^${N} (${M}) = ${N} نقطة$`,m=>`${m[1]} ${cur(m[2])} = ${m[3]} points`],[`^${N} (${M})$`,m=>`${m[1]} ${cur(m[2])}`],[`^${N} (${M}) مقابل ${N} نقطة\\.$`,m=>`${m[1]} ${cur(m[2])} for ${m[3]} points.`],[`^بطاقة مكافأة رقم ${N}$`,m=>`Reward card no. ${m[1]}`],[`^هل تريد بطاقة (.+)؟$`,m=>`Do you want a ${kind(m[1])} card?`],
+[`^رقم ${N}: (.+)، ${N} (${M})$`,m=>`No. ${m[1]}: ${kind(m[2])}, ${m[3]} ${cur(m[4])}`],[`^(روبلوكس|ماينكرافت|دولارات)، ${N} (${M})$`,m=>`${kind(m[1])}, ${m[2]} ${cur(m[3])}`],
+[`^(.+): وافقت عليها يوم ([٠-٩-]+)\\.$`,m=>`${m[1]}: approved on ${m[2]}.`],[`^راجعت الورقة، وهي مكتملة \\(\\+${N}\\)$`,m=>`Sheet checked and complete (+${m[1]})`],[`^(.+): ((?:[٠-٩]+٪|لم يبدأ)(?: · (?:[٠-٩]+٪|لم يبدأ))+)$`,m=>`${m[1]}: ${m[2].replace(/لم يبدأ/g,'not started')}`],
+[`^([٠-٩-]+) · ([+-][٠-٩]+) · (.+)$`,m=>`${m[1]} · ${m[2]} · ${tr(m[3])}`],[`^إرجاع بطاقة رقم ${N}$`,m=>`Card no. ${m[1]} returned`],[`^ستمحى إجابات الدرس ونتائجه وموافقة الورقة، وتخصم نقاطه \\(${N}\\)\\. لا يمكن التراجع\\.$`,m=>`The lesson's answers, results and sheet approval will be cleared, and its points (${m[1]}) removed. This cannot be undone.`],
+[`^${N} نقطة$`,m=>m[1]+' points'],[`^أنت في المرحلة ${N} من ٦$`,m=>`You are at stage ${m[1]} of 6`],
+[`^حفظت ${N} من ${N} آية\\. سمعت اليوم ${N}، والهدف ٤ آيات\\.$`,m=>`Learned ${m[1]} of ${m[2]} verses. Recited today: ${m[3]}. Goal: 4.`],[`^مراجعة اليوم \\(${N}\\)$`,m=>`Today's review (${m[1]})`],[`^أعيد الآية ${N}$`,m=>'Redo verse '+m[1]],[`^هيا نحفظ الآية ${N}$`,m=>"Let's learn verse "+m[1]],[`^الآية ${N}$`,m=>'Verse '+m[1]],[`^أكتب الآية ${N}$`,m=>'Write verse '+m[1]],
+[`^(حفظ جديد|مراجعة): آية (.+) \\(([٠-٩-]+)\\)$`,m=>`${m[1]==='مراجعة'?'Review':'New'}: verse ${m[2]} (${m[3]})`],[`^السورة كاملة:\\s+\\(([٠-٩-]+)\\)$`,m=>`Whole surah (${m[1]})`],[`^تسجيلات سابقة \\(${N}\\)$`,m=>`Earlier recordings (${m[1]})`],
+['^[√○+\\-٠-٩٪%. ·]*[٠-٩][√○+\\-٠-٩٪%. ·]*$',m=>m[0]]].map(([r,f])=>[new RegExp(r),f]);
+/* keep the reading order right when an Arabic lesson name sits inside an English line */
+const flow=t=>'\u2066'+t.replace(/[ء-ي]+(?:[ .]+[ء-ي]+)*/g,'\u2068$&\u2069').replace(/(^|\D)1 dollars/g,'$11 dollar')+'\u2069';
+const latin=t=>t.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٪/g,'%').replace(/،/g,',');
+function tr(t){if(Object.hasOwn(D,t))return D[t];for(const[r,f]of R){const m=t.match(r);if(m)return latin(f(m))}return null}
+let en=false;try{en=localStorage.getItem('ui-lang')==='en'}catch(e){}
+/* text that must stay Arabic */
+const KEEP='.paper,.say,.q,.mean,.mus,.fix,.conf,#sheet,script,style,.lang',seen=new Map;
+function node(n){const o=seen.get(n);if(o&&o.en===n.data)return;if(!n.data.trim()||!n.parentElement||n.parentElement.closest(KEEP))return;
+ const t=tr(n.data.trim().replace(/\s+/g,' '));if(t==null){seen.delete(n);return}const x=n.data.match(/^\s*/)[0]+flow(t)+n.data.match(/\s*$/)[0];if(x===n.data)return;seen.set(n,{ar:n.data,en:x});n.data=x}
+function walk(e){if(e.nodeType===3)return node(e);if(e.nodeType!==1)return;const w=document.createTreeWalker(e,4),L=[];while(w.nextNode())L.push(w.currentNode);L.forEach(node)}
+const ob=new MutationObserver(l=>{if(!en)return;l.forEach(m=>m.type==='characterData'?node(m.target):m.addedNodes.forEach(n=>n.isConnected&&walk(n)));for(const n of seen.keys())if(!n.isConnected)seen.delete(n)});
+const css=document.createElement('style');css.textContent=`.lang{display:inline-flex;align-items:center;direction:ltr;min-height:44px!important;padding:4px!important;border-radius:30px!important;background:#fff!important;box-shadow:0 4px 0 #9aa9e0!important;font:700 17px/1 Arial,sans-serif!important;border:0;cursor:pointer;flex:none}
+.lang span{padding:10px 11px;border-radius:24px;color:#59607d;transition:background .2s}.lang .on{background:#2457d6;color:#fff}
+[data-ui=en] .card:not(.mus),[data-ui=en] .over .box,[data-ui=en] .gift,[data-ui=en] .msg{direction:ltr}[data-ui=en] .rules{text-align:left}[data-ui=en] .q,[data-ui=en] .fix{direction:rtl}
+@media(max-width:640px){header{flex-wrap:wrap}.lang{min-height:36px!important;font-size:14px!important}.lang span{padding:7px 8px}}`;document.head.append(css);
+const b=document.createElement('button');b.type='button';b.className='lang';b.innerHTML='<span>EN</span><span>AR</span>';b.setAttribute('aria-label','English / العربية');
+function paint(){document.documentElement.dataset.ui=en?'en':'ar';b.children[0].classList.toggle('on',en);b.children[1].classList.toggle('on',!en);
+ if(en)walk(document.body);else{for(const[n,o]of seen)if(n.data===o.en)n.data=o.ar;seen.clear()}}
+b.onclick=()=>{en=!en;try{localStorage.setItem('ui-lang',en?'en':'ar')}catch(e){}paint()};
+document.querySelector('header').append(b);ob.observe(document.body,{subtree:true,childList:true,characterData:true});paint();
+return{tr:t=>en?tr(t)??t:t}})();
 /* wallet: shared by every lesson opened in the same browser */
 const LNAME={'01':'من فضلك كرر المحاولة','02':'صندوق الابتكار','03':'البطل الخفي','04':'أول من رفع يده','05':'أخلاقنا ووطني','06':'الأساليب والتراكيب','07':'التاء والهاء والإملاء','08':'الاستماع والتعبير',r1:'أركان الإيمان والإسلام',r2:'أسئلة الغاشية',r3:'الجمعة والعيدين',r4:'السير والشخصيات',r5:'القيم والأخلاق'};
 const WKEY='hero-wallet',NEED=85;
-const freshW=()=>({bal:0,paid:{},miss:{},done:{},rev:{},last:{},tryDay:{},end:{},paper:{},cards:[],log:[],pin:'',cfg:{rate:500,min:1,week:2}});
-let W=freshW();const loadW=()=>{try{const o=JSON.parse(localStorage.getItem(WKEY)||'{}');W=Object.assign(freshW(),o);W.cfg=Object.assign(freshW().cfg,o.cfg)}catch(e){}};loadW();
+const freshW=()=>({bal:0,paid:{},miss:{},done:{},rev:{},last:{},tryDay:{},end:{},paper:{},cards:[],log:[],pin:'',cfg:{rate:100,rob:10,min:1,week:2,v:2}});
+/* religion and memorising pay double */
+const mul=l=>/^[rq]/.test(l)?2:1,MUL=mul(LESSON);
+let W=freshW();const loadW=()=>{try{const o=JSON.parse(localStorage.getItem(WKEY)||'{}');W=Object.assign(freshW(),o);W.cfg=Object.assign(freshW().cfg,o.cfg);if(o.cfg&&!o.cfg.v)W.cfg.rate=100}catch(e){}};loadW();
 /* another lesson may be open in a second tab: always continue from the saved balance */
 addEventListener('storage',e=>{if(e.key===WKEY)loadW()});addEventListener('focus',loadW);
 const saveW=()=>{try{localStorage.setItem(WKEY,JSON.stringify(W))}catch(e){}};
@@ -129,29 +191,30 @@ function paySheet(i,L,firstBad,shown){let n=0;const half=i===7;
  L.forEach(q=>{const k=wk(q.id);if(W.paid[k])return;W.paid[k]=1;n+=!W.miss[k]?(half?5:10):shown.has(q.id)?0:(half?1:3)});
  const k=wk(i);
  if(!n&&i!==7&&W.done[k]&&W.done[k]!==today()&&(W.rev[k]||0)<3&&firstBad*10<=L.length){n=L.length*4;W.rev[k]=(W.rev[k]||0)+1}
- W.done[k]=today();saveW();return earn(n,NAMES[i-1])}
-const payLearn=i=>{const k=wk('L'+i);if(W.paid[k])return 0;W.paid[k]=1;return earn(10,NAMES[i-1])};
+ W.done[k]=today();saveW();n*=MUL;return earn(n,NAMES[i-1])}
+const payLearn=i=>{const k=wk('L'+i);if(W.paid[k])return 0;W.paid[k]=1;return earn(10*MUL,NAMES[i-1])};
 /* a card needs every finished lesson to be solid: 85% in each sheet and the handwritten paper approved */
 const ended=()=>Object.keys(W.end).filter(l=>LNAME[l]),low=l=>[4,5,6].some(i=>(W.last[l+':'+i]||0)<NEED);
 const rules=()=>{const E=ended(),a=E.filter(low),b=E.filter(l=>!W.paper[l]),t=x=>x.length?' ('+x.map(l=>LNAME[l]).join('، ')+')':'';
  return[['أنهيت درسًا كاملًا',!!E.length],['نتيجتي '+ar(NEED)+'٪ أو أكثر في كل درس أنهيته'+t(a),!!E.length&&!a.length],['وافق أبي على ورقة كل درس أنهيته'+t(b),!!E.length&&!b.length]]};
 const weekUsed=()=>{const d=new Date();d.setDate(d.getDate()-6);const f=d.toLocaleDateString('en-CA');return W.cards.filter(c=>c.day>=f&&c.st!=='no').reduce((a,c)=>a+c.usd,0)};
 const KIND={roblox:'روبلوكس',minecraft:'ماينكرافت',dollar:'دولارات'};
+const money=(k,usd,c=W.cfg)=>k==='roblox'?ar(usd*c.rate/c.rob)+' روبوكس':ar(usd)+' دولار',worth=c=>c.kind==='roblox'&&c.rob?ar(c.rob)+' روبوكس':ar(c.usd)+' دولار';
 const ST={wait:'في انتظار أبي',done:'تم التحويل',no:'لم تتم الموافقة، وعادت النقاط'};
-const cardHtml=c=>`<div class="gift ${c.kind} ${c.st}"><span>بطاقة مكافأة رقم ${ar(c.id)}</span><b>${KIND[c.kind]}</b><strong>${ar(c.usd)} دولار</strong><span>${ST[c.st]}</span></div>`;
+const cardHtml=c=>`<div class="gift ${c.kind} ${c.st}"><span>بطاقة مكافأة رقم ${ar(c.id)}</span><b>${KIND[c.kind]}</b><strong>${worth(c)}</strong><span>${ST[c.st]}</span></div>`;
 function store(){hush();hearts=null;hud();const R=rules(),ok=R.every(r=>r[1]),c=W.cfg,max=Math.max(0,Math.min(Math.floor(W.bal/c.rate),c.week-weekUsed())),can=ok&&max>=c.min;let kind='roblox',usd=c.min;
- app.innerHTML=`<h1>متجر المكافآت</h1><div class="card"><p class="ask">معي <em>${ar(W.bal)}</em> نقطة</p><p class="sec">كل ${ar(c.rate)} نقطة = دولار واحد</p>
+ app.innerHTML=`<h1>متجر المكافآت</h1><div class="card"><p class="ask">معي <em>${ar(W.bal)}</em> نقطة</p><p class="sec">كل ${ar(c.rob)} نقطة = روبوكس واحد</p><p class="sec">كل ${ar(c.rate)} نقطة = دولار واحد</p>
  <div class="save"><i style="width:${Math.min(100,W.bal%c.rate*100/c.rate)}%"></i></div>
  <ul class="rules">${R.concat([[`جمعت ${ar(c.min*c.rate)} نقطة على الأقل`,W.bal>=c.min*c.rate]]).map(r=>`<li class="${r[1]?'yes':''}">${r[1]?'√':'○'} ${r[0]}</li>`).join('')}</ul>
  ${ok&&W.bal>=c.min*c.rate&&max<c.min?'<p class="sec">وصلت إلى حد هذا الأسبوع. نقاطك محفوظة للأسبوع القادم.</p>':''}
  <div class="row" id="kinds">${Object.entries(KIND).map(([k,n])=>`<button data-k="${k}">${n}</button>`).join('')}</div>
  <div class="row"><button id="less" aria-label="أقل">-</button><b id="usd"></b><button id="more" aria-label="أكثر">+</button><button class="go" id="buy" ${can?'':'disabled'}>أطلب البطاقة</button></div></div>
  <div class="gifts">${W.cards.map(cardHtml).join('')}</div>
- <details class="card"><summary>كيف أربح النقاط؟</summary><p>إجابة صحيحة من أول مرة: ١٠ نقاط. إجابة صححتها بنفسي: ٣ نقاط.<br>مراجعة الدرس في يوم آخر بنتيجة ٩٠٪ أو أكثر: ٤ نقاط لكل سؤال.<br>حل الورقة بخط اليد: ١٠٠ نقطة.</p></details>
+ <details class="card"><summary>كيف أربح النقاط؟</summary><table class="how"><tr><th></th><th>العربي</th><th>الدين والحفظ</th></tr>${[['إجابة صحيحة من أول مرة',10,20],['إجابة صححتها بنفسي',3,6],['مراجعة في يوم آخر بنتيجة ٩٠٪ أو أكثر، لكل سؤال',4,8],['حل الورقة بخط اليد',100,200],['حفظ آية جديدة',0,20],['السورة كاملة من الحفظ',0,200]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]?ar(r[1]):'-'}</td><td>${ar(r[2])}</td></tr>`).join('')}</table></details>
  <div class="row"><button id="mp">الخريطة</button><button id="dad">لوحة أبي</button></div>`;
- const up=()=>{$('#usd').textContent=`${ar(usd)} دولار = ${ar(usd*c.rate)} نقطة`;$('#less').disabled=usd<=c.min;$('#more').disabled=usd>=max;$$('#kinds button').forEach(b=>{b.classList.toggle('go',b.dataset.k===kind);b.setAttribute('aria-pressed',b.dataset.k===kind)})};
+ const up=()=>{$('#usd').textContent=`${money(kind,usd)} = ${ar(usd*c.rate)} نقطة`;$('#less').disabled=usd<=c.min;$('#more').disabled=usd>=max;$$('#kinds button').forEach(b=>{b.classList.toggle('go',b.dataset.k===kind);b.setAttribute('aria-pressed',b.dataset.k===kind)})};
  $$('#kinds button').forEach(b=>b.onclick=()=>{kind=b.dataset.k;up()});$('#less').onclick=()=>{usd--;up()};$('#more').onclick=()=>{usd++;up()};up();
- $('#buy').onclick=()=>modal(`<h1>هل تريد بطاقة ${KIND[kind]}؟</h1><p>${ar(usd)} دولار مقابل ${ar(usd*c.rate)} نقطة.</p>`,[['نعم، أطلبها',()=>{if(W.bal<usd*c.rate)return store();W.bal-=usd*c.rate;W.cards.unshift({id:W.cards.length+1,kind,usd,cost:usd*c.rate,day:today(),st:'wait'});saveW();confetti();sfx('win');store()},'go'],['لا، أكمل الجمع']]);
+ $('#buy').onclick=()=>modal(`<h1>هل تريد بطاقة ${KIND[kind]}؟</h1><p>${money(kind,usd)} مقابل ${ar(usd*c.rate)} نقطة.</p>`,[['نعم، أطلبها',()=>{if(W.bal<usd*c.rate)return store();W.bal-=usd*c.rate;W.cards.unshift({id:W.cards.length+1,kind,usd,cost:usd*c.rate,rob:kind==='roblox'?usd*c.rate/c.rob:0,day:today(),st:'wait'});saveW();confetti();sfx('win');store()},'go'],['لا، أكمل الجمع']]);
  $('#mp').onclick=()=>map();$('#dad').onclick=()=>gate()}
 /* full reset of this lesson: its points come off the shared balance and can be earned again */
 const PAPERWHY='الورقة بخط اليد',ofLesson=l=>l[3]==null?LESSON==='01'&&(NAMES.includes(l[2])||l[2]===PAPERWHY):l[3]===LESSON;
@@ -167,10 +230,10 @@ function gate(){const first=!W.pin;modal(`<h1>لوحة أبي</h1><p>${first?'ا
   if(first){W.pin=hash(v);saveW()}else if(hash(v)!==W.pin){inp.value='';if(++tries>=5){tries=0;until=Date.now()+60000}return say2('الرقم غير صحيح.')}tries=0;o.remove();dad()}}
 function dad(){hearts=null;hud();const c=W.cfg,wait=W.cards.filter(x=>x.st==='wait');
  app.innerHTML=`<h1>لوحة أبي</h1>
- <div class="card"><p class="ask">بطاقات تنتظر التحويل</p>${wait.length?wait.map(x=>`<div class="row"><b>رقم ${ar(x.id)}: ${KIND[x.kind]}، ${ar(x.usd)} دولار</b><button class="go" data-yes="${x.id}">حولتها</button><button data-no="${x.id}">لا أوافق</button></div>`).join(''):'<p class="sec">لا توجد بطاقات الآن.</p>'}</div>
- <div class="card"><p class="ask">الورقة المكتوبة بخط اليد</p>${ended().map(l=>W.paper[l]?`<p class="sec">${LNAME[l]}: وافقت عليها يوم ${ar(W.paper[l])}.</p>`:`<div class="row"><span>${LNAME[l]}</span><button class="go" data-paper="${l}">راجعت الورقة، وهي مكتملة (+١٠٠)</button></div>`).join('')||'<p class="sec">تظهر هنا بعد أن ينهي درسًا.</p>'}</div>
+ <div class="card"><p class="ask">بطاقات تنتظر التحويل</p>${wait.length?wait.map(x=>`<div class="row"><b>رقم ${ar(x.id)}: ${KIND[x.kind]}، ${worth(x)}</b><button class="go" data-yes="${x.id}">حولتها</button><button data-no="${x.id}">لا أوافق</button></div>`).join(''):'<p class="sec">لا توجد بطاقات الآن.</p>'}</div>
+ <div class="card"><p class="ask">الورقة المكتوبة بخط اليد</p>${ended().map(l=>W.paper[l]?`<p class="sec">${LNAME[l]}: وافقت عليها يوم ${ar(W.paper[l])}.</p>`:`<div class="row"><span>${LNAME[l]}</span><button class="go" data-paper="${l}">راجعت الورقة، وهي مكتملة (+${ar(100*mul(l))})</button></div>`).join('')||'<p class="sec">تظهر هنا بعد أن ينهي درسًا.</p>'}</div>
  <div class="card"><p class="ask">نتائج أول محاولة في آخر يوم</p>${Object.keys(LNAME).filter(l=>[4,5,6].some(i=>W.last[l+':'+i]!=null)).map(l=>`<p class="sec">${LNAME[l]}: ${[4,5,6].map(i=>W.last[l+':'+i]==null?'لم يبدأ':ar(W.last[l+':'+i])+'٪').join(' · ')}</p>`).join('')||'<p class="sec">لا توجد نتائج بعد.</p>'}</div>
- <div class="card"><p class="ask">الإعدادات</p><div class="set"><label>كم نقطة تساوي دولارًا؟ <input id="c1" type="number" min="50" value="${c.rate}"></label><label>أقل بطاقة بالدولار <input id="c2" type="number" min="1" value="${c.min}"></label><label>أقصى مبلغ في الأسبوع بالدولار <input id="c3" type="number" min="1" value="${c.week}"></label><button class="go" id="sv">أحفظ</button></div><p id="sm" class="sec" role="status"></p></div>
+ <div class="card"><p class="ask">الإعدادات</p><div class="set"><label>كم نقطة تساوي دولارًا؟ <input id="c1" type="number" min="50" value="${c.rate}"></label><label>كم نقطة تساوي روبوكس واحدًا؟ <input id="c4" type="number" min="1" value="${c.rob}"></label><label>أقل بطاقة بالدولار <input id="c2" type="number" min="1" value="${c.min}"></label><label>أقصى مبلغ في الأسبوع بالدولار <input id="c3" type="number" min="1" value="${c.week}"></label><button class="go" id="sv">أحفظ</button></div><p id="sm" class="sec" role="status"></p></div>
  <div class="card"><p class="ask">إضافة نقاط أو خصمها</p><div class="row"><input id="adj" class="pin" type="number" placeholder="50" aria-label="عدد النقاط"><button id="add">تنفيذ</button></div></div>
  <details class="card"><summary>سجل النقاط</summary>${W.log.map(l=>`<p class="sec">${ar(l[0])} · ${l[1]>0?'+':'-'}${ar(Math.abs(l[1]))} · ${l[2]}</p>`).join('')||'<p class="sec">لا يوجد سجل بعد.</p>'}</details>
  ${typeof restart==='function'?'<div class="card"><p class="ask">إعادة ضبط الدرس</p><div class="row"><button id="r1">أعيد الدرس، وتبقى النقاط</button><button id="r2">أصفر الدرس ونقاطه</button></div></div>':''}
@@ -178,10 +241,10 @@ function dad(){hearts=null;hud();const c=W.cfg,wait=W.cards.filter(x=>x.st==='wa
  if($('#r1')){$('#r1').onclick=()=>modal('<h1>هل تعيد الدرس من أوله؟</h1><p>ستمحى إجابات الدرس. تبقى النقاط، ولا تحسب الأسئلة نفسها مرة أخرى.</p>',[['لا، أعود',null,'go'],['نعم، أعيد الدرس',()=>{restart();map()}]]);
   $('#r2').onclick=()=>modal(`<h1>هل تصفر الدرس ونقاطه؟</h1><p>ستمحى إجابات الدرس ونتائجه وموافقة الورقة، وتخصم نقاطه (${ar(lessonPts())}). لا يمكن التراجع.</p><p>لا تتغير البطاقات، ولا نقاط القرآن، ولا الرقم السري.</p>`,[['لا، أعود',null,'go'],['نعم، أصفر الدرس',()=>{wipeLesson();restart();map()}]])}
  const get=id=>W.cards.find(x=>x.id===+id);
- $$('[data-yes]').forEach(b=>b.onclick=()=>{const x=get(b.dataset.yes);modal(`<h1>هل حولت المبلغ فعلًا؟</h1><p>${KIND[x.kind]}، ${ar(x.usd)} دولار</p>`,[['نعم، تم التحويل',()=>{x.st='done';x.doneDay=today();saveW();dad()},'go'],['ليس بعد']])});
+ $$('[data-yes]').forEach(b=>b.onclick=()=>{const x=get(b.dataset.yes);modal(`<h1>هل حولت المبلغ فعلًا؟</h1><p>${KIND[x.kind]}، ${worth(x)}</p>`,[['نعم، تم التحويل',()=>{x.st='done';x.doneDay=today();saveW();dad()},'go'],['ليس بعد']])});
  $$('[data-no]').forEach(b=>b.onclick=()=>{const x=get(b.dataset.no);x.st='no';saveW();earn(x.cost,'إرجاع بطاقة رقم '+ar(x.id),'');dad()});
- $$('[data-paper]').forEach(b=>b.onclick=()=>{const l=b.dataset.paper;if(W.paper[l])return;W.paper[l]=today();earn(100,PAPERWHY,l);dad()});
- $('#sv').onclick=()=>{const [r,m,w]=['#c1','#c2','#c3'].map(x=>Math.floor(+$(x).value));if(!(r>=50&&m>=1&&w>=m)){$('#sm').textContent='راجع الأرقام: ٥٠ نقطة على الأقل، وحد الأسبوع لا يقل عن أقل بطاقة.';return}W.cfg={rate:r,min:m,week:w};saveW();$('#sm').textContent='تم الحفظ.'};
+ $$('[data-paper]').forEach(b=>b.onclick=()=>{const l=b.dataset.paper;if(W.paper[l])return;W.paper[l]=today();earn(100*mul(l),PAPERWHY,l);dad()});
+ $('#sv').onclick=()=>{const [r,m,w,b]=['#c1','#c2','#c3','#c4'].map(x=>Math.floor(+$(x).value));if(!(r>=50&&m>=1&&w>=m&&b>=1&&r%b===0)){$('#sm').textContent='راجع الأرقام: ٥٠ نقطة على الأقل للدولار، ويقبل القسمة على نقاط الروبوكس، وحد الأسبوع لا يقل عن أقل بطاقة.';return}W.cfg={rate:r,rob:b,min:m,week:w,v:2};saveW();$('#sm').textContent='تم الحفظ.'};
  $('#add').onclick=()=>{const n=Math.trunc(+$('#adj').value);if(n){earn(Math.max(n,-W.bal),'تعديل من أبي','');dad()}};
  $('#out').onclick=store}
 
